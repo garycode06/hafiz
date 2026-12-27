@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hafiz</title>
+<meta name="theme-color" content="#f2f6f4">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Hafiz">
+<style>
+@font-face{font-family:'Amiri';font-weight:400;font-display:swap;src:url(amiri-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Amiri';font-weight:700;font-display:swap;src:url(amiri-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Figtree';font-weight:400;font-display:swap;src:url(figtree-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Figtree';font-weight:500;font-display:swap;src:url(figtree-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Figtree';font-weight:600;font-display:swap;src:url(figtree-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Figtree';font-weight:700;font-display:swap;src:url(figtree-latin-700-normal.woff2) format('woff2')}
+html{padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100vh}
+[hidden]{display:none!important}
+.file{width:100%}
+/* bandeau émeraude, grilles de pages en médaillons, navigation en bas */
+:root{--bg:#f2f6f4;--card:#ffffff;--ink:#0f241e;--mute:#566b63;--line:#dbe7e1;--green:#0e6a50;--on-green:#ffffff;--gold:#9a6c0a;--soft:#e3efe9;--hero:#0c4a39;--hero2:#106b52;--hero-ink:#f4fbf8;--hero-gold:#f0c869;--shadow:0 6px 20px rgba(12,74,57,.08);--display:'Amiri',Georgia,serif;--body:'Figtree',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#08110f;--card:#111f1b;--ink:#e8f2ee;--mute:#94aca2;--line:#223731;--green:#46c39c;--on-green:#052019;--gold:#e5bb62;--soft:#1a2e28;--hero:#0d2d25;--hero2:#14493a;--shadow:none;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#08110f;--card:#111f1b;--ink:#e8f2ee;--mute:#94aca2;--line:#223731;--green:#46c39c;--on-green:#052019;--gold:#e5bb62;--soft:#1a2e28;--hero:#0d2d25;--hero2:#14493a;--shadow:none;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 var(--body)}
+main{max-width:520px;margin:0 auto;padding-block:16px calc(104px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:14px}
+h1{font:700 29px/1.35 var(--display);margin:0;text-wrap:balance;overflow-wrap:anywhere}
+h2{font:700 21px/1.3 var(--display);margin:10px 0 0}
+p{margin:0}
+.mute{color:var(--mute);font-size:14px}
+button{font:600 15px var(--body);color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 15px;cursor:pointer;min-height:44px}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.primary{background:var(--green);color:var(--on-green);border-color:var(--green);font-weight:700}
+.danger{color:var(--gold)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.between{justify-content:space-between}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:var(--shadow)}
+.bar{display:block;height:7px;background:var(--soft);border-radius:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--green);border-radius:8px}
+.hero{position:relative;overflow:hidden;background:linear-gradient(140deg,var(--hero),var(--hero2));color:var(--hero-ink);border-radius:26px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.hero>*{position:relative}
+.hero .between{flex-wrap:nowrap;align-items:flex-start}
+.hero .deco{position:absolute;right:-46px;top:-46px;width:190px;height:190px;color:var(--hero-gold);opacity:.22}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.stats div{background:rgba(255,255,255,.09);border-radius:14px;padding:10px 4px;font-size:12px;line-height:1.3}
+.stats b{display:block;font-size:24px;color:var(--hero-gold);font-variant-numeric:tabular-nums}
+.hero button{background:var(--hero-gold);border-color:var(--hero-gold);color:#10251f}
+.iconbtn{width:44px;padding:0;display:grid;place-items:center;flex:none}
+.iconbtn svg{width:20px;height:20px}
+.item{width:100%;text-align:left;display:flex;gap:14px;align-items:center;padding:14px;border-radius:20px;box-shadow:var(--shadow)}
+.item .grow{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px;overflow-wrap:anywhere}
+.star{width:50px;height:50px;flex:none;position:relative;display:grid;place-items:center;color:var(--green)}
+.star svg{position:absolute;inset:0;width:100%;height:100%}
+.star b{position:relative;font-size:14px;color:var(--ink);font-variant-numeric:tabular-nums}
+.star.gold{color:var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tile{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 6px;border-radius:20px}
+.ring{width:64px;height:64px;border-radius:50%;background:conic-gradient(var(--green) calc(var(--p)*1%),var(--soft) 0);display:grid;place-items:center}
+.ring span{width:50px;height:50px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-weight:700;font-size:17px;font-variant-numeric:tabular-nums}
+.ring.ok{background:var(--gold)}
+.tile small{color:var(--mute);font-weight:500}
+.mushaf{display:flex;flex-direction:column;gap:3px;padding:10px 16px;border:3px double var(--gold);border-radius:12px;background:var(--card)}
+.mushaf button{all:unset;cursor:pointer;display:block;padding:2px 0}
+.mushaf button span{display:block;height:6px;border-radius:6px;background:var(--soft);overflow:hidden}
+.mushaf button i{display:block;height:100%;background:var(--green)}
+.mushaf button[aria-current] span{outline:2px solid var(--gold);outline-offset:2px}
+.mushaf button:focus-visible{outline:2px solid var(--gold)}
+.counter{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.tap{width:180px;height:180px;border-radius:50%;background:var(--green);color:var(--on-green);border:9px solid var(--soft);display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.tap b{font-size:54px;line-height:1;font-variant-numeric:tabular-nums}
+.tap:active{transform:scale(.96)}
+.tap.done{background:var(--gold);border-color:var(--soft);color:var(--bg)}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+.step{display:flex;align-items:stretch;gap:7px}
+.step button.go{flex:1;min-width:0;text-align:left;display:flex;justify-content:space-between;gap:10px;align-items:center;font-weight:500}
+.step button.chk{width:48px;padding:0;font-size:20px;color:var(--green);flex:none}
+.step[data-cur] button.go{border:2px solid var(--gold)}
+.step[data-ok] button.go{background:var(--soft);color:var(--mute)}
+.step small{color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.step.recite button.go{border-style:dashed}
+form{display:flex;flex-direction:column;gap:14px}
+label{display:flex;justify-content:space-between;align-items:center;gap:12px}
+input,select{font:500 16px var(--body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;width:100px}
+label.full{flex-direction:column;align-items:stretch;gap:5px;font-weight:600}
+label.full input,label.full select{width:100%}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--soft);border-radius:16px;padding:5px}
+.seg button{border-color:transparent;background:transparent;padding-inline:4px}
+.seg button[aria-pressed="true"]{background:var(--green);color:var(--on-green)}
+.dots{display:flex;gap:5px;flex-wrap:wrap}
+.dots span{font-size:11px;font-weight:600;border:1px solid var(--line);border-radius:20px;padding:2px 8px;color:var(--mute)}
+.dots span.on{background:var(--gold);border-color:var(--gold);color:var(--bg)}
+.err{color:var(--gold);font-weight:600}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:8px max(16px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));z-index:5}
+nav div{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+nav button{border-color:transparent;background:transparent;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;padding:6px}
+nav button[aria-current]{background:var(--soft);color:var(--green)}
+nav svg{width:22px;height:22px}
+</style>
+</head>
+<body>
+<main id="app"><p class="mute">Chargement de ta progression…</p></main>
+<nav aria-label="Menu" id="nav"></nav>
+<script>
+(()=>{
+const KEY='hifz-pages-v1', TKEY='hifz-theme', app=document.getElementById('app'), nav=document.getElementById('nav'), root=document.documentElement;
+const DEF={unit:'ligne',n:15,listenTarget:3,pageTarget:10,lineTarget:10,group:3,blindTarget:3,finalTarget:5};
+const REV=[1,3,7,14,30];
+/* D : pages (sans type), sourates (type 's') et réglages généraux (type 'cfg') */
+let D={}, view={v:'home'}, confirmDel=false, installEvt=null, info='', formError='';
+const hostTheme=root.getAttribute('data-theme'); let theme='auto';
+
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>iso(new Date());
+const plus=(s,n)=>{const d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return iso(d)};
+const fr=(s,o)=>new Date(s+'T12:00:00').toLocaleDateString('fr-FR',o||{day:'numeric',month:'short'});
+const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const all=()=>Object.values(D).filter(x=>!x.deleted);
+const pagesAll=()=>all().filter(x=>!x.type);
+const surahs=()=>all().filter(x=>x.type==='s').sort((a,b)=>a.created-b.created);
+const inSurah=sid=>pagesAll().filter(p=>p.sid===sid).sort((a,b)=>a.num-b.num);
+const sName=p=>p.sid&&D[p.sid]&&!D[p.sid].deleted?D[p.sid].name:'';
+const pName=p=>p.num?'Page '+p.num:p.name;
+const fullName=p=>[sName(p),pName(p)].filter(Boolean).join(', ');
+const defaults=()=>{const d={...DEF};if(D.cfg)for(const f in DEF)if(D.cfg[f]!==undefined)d[f]=D.cfg[f];return d};
+
+function steps(p){
+  const U=p.unit==='verset'?'verset':'ligne', Us=U+'s', un=U==='ligne'?'la ligne':'le verset';
+  const span=(a,b)=>a===b?`${un} ${a}`:`les ${Us} ${a} à ${b}`, out=[];
+  if(p.listenTarget) out.push({k:'ecoute',phase:'Préparer',t:p.listenTarget,label:'Écouter la page par un récitateur',help:'Écoute en suivant des yeux, pour fixer la bonne prononciation.'});
+  out.push({k:'page',phase:'Préparer',t:p.pageTarget,label:'Lire la page en entier',help:'Ne compte que les lectures correctes, en regardant le texte.'});
+  out.push({k:'trad',phase:'Préparer',t:1,label:'Lire et comprendre la traduction',help:'Résume le sens avec tes mots avant de cocher.'});
+  for(let a=1;a<=p.n;a+=p.group){
+    const b=Math.min(a+p.group-1,p.n), phase=a===b?`${U[0].toUpperCase()+U.slice(1)} ${a}`:`${Us[0].toUpperCase()+Us.slice(1)} ${a} à ${b}`;
+    for(let i=a;i<=b;i++) out.push({k:'l'+i,line:i,phase,t:p.lineTarget,label:`Lire ${un} ${i}`,help:'Lis correctement, en regardant le texte.'});
+    out.push({k:`g${a}-${b}`,phase,t:p.blindTarget,recite:1,label:`Réciter ${span(a,b)}`,help:'Sans regarder. Ne compte que les récitations sans erreur.'});
+    if(a>1) out.push({k:'c'+b,phase,t:p.blindTarget,recite:1,label:`Enchaîner depuis le début : 1 à ${b}`,help:'Sans regarder, pour relier avec ce que tu connais déjà.'});
+  }
+  out.push({k:'final',phase:'Valider la page',t:p.finalTarget,recite:1,label:'Réciter toute la page',help:'Sans regarder. Idéalement, fais-toi écouter par quelqu’un.'});
+  return out;
+}
+const count=(p,s)=>Math.min(p.counts[s.k]||0,s.t);
+function progress(p){if(p.doneAt)return 100;const S=steps(p);return Math.floor(100*S.reduce((a,s)=>a+count(p,s)/s.t,0)/S.length)}
+const firstOpen=p=>{const S=steps(p);return (S.find(s=>count(p,s)<s.t)||S[S.length-1]).k};
+const lateRevs=p=>p.doneAt?REV.filter(j=>!p.rev[j]&&plus(p.doneAt,j)<=today()):[];
+function check(p){
+  const ok=steps(p).every(s=>count(p,s)>=s.t);
+  if(ok&&!p.doneAt){p.doneAt=today();p.rev={}}
+  if(!ok&&p.doneAt){p.doneAt=null;p.rev={}}
+}
+
+/* sauvegarde sur le téléphone */
+let saveOk=true;
+function local(){try{localStorage.setItem(KEY,JSON.stringify(D));saveOk=true}catch(e){saveOk=false}note()}
+function save(x){x.updatedAt=Date.now();D[x.id]=x;local()}
+const noteText=()=>saveOk?'Progression enregistrée sur ce téléphone.':'Impossible d’enregistrer. Vérifie que tu n’es pas en navigation privée et qu’il reste de la place.';
+function note(){const e=document.getElementById('note');if(e)e.textContent=noteText()}
+
+/* thème */
+const isDark=()=>root.getAttribute('data-theme')?root.getAttribute('data-theme')==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+function applyTheme(){
+  const t=theme==='auto'?hostTheme:theme;
+  if(t)root.setAttribute('data-theme',t);else root.removeAttribute('data-theme');
+  document.querySelector('meta[name=theme-color]').content=isDark()?'#08110f':'#f2f6f4';
+}
+function setTheme(t){theme=t;try{localStorage.setItem(TKEY,t)}catch(e){}applyTheme()}
+
+/* dessins */
+const star=(txt,cls)=>`<span class="star${cls||''}" aria-hidden="true"><svg viewBox="0 0 50 50" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="10" y="10" width="30" height="30" rx="3"/><rect x="10" y="10" width="30" height="30" rx="3" transform="rotate(45 25 25)"/></svg><b>${txt}</b></span>`;
+const DECO=`<svg class="deco" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><rect x="20" y="20" width="60" height="60"/><rect x="20" y="20" width="60" height="60" transform="rotate(45 50 50)"/><rect x="31" y="31" width="38" height="38"/><rect x="31" y="31" width="38" height="38" transform="rotate(45 50 50)"/><circle cx="50" cy="50" r="13"/></svg>`;
+const icon=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const I={book:icon('<path d="M12 6c-2-1.5-5-2-9-1.5v14c4-.5 7 0 9 1.5 2-1.5 5-2 9-1.5v-14c-4-.5-7 0-9 1.5zv14"/>'),clock:icon('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>'),gear:icon('<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>'),sun:icon('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5l1.5 1.5M17.500 17.500L19 19M19 5l-1.500 1.500M6.500 17.500L5 19"/>'),moon:icon('<path d="M20 14.500A8.500 8.500 0 019.500 4 8.500 8.500 0 1020 14.500z"/>')};
+
+const pageItem=p=>{const pc=progress(p);return `<button class="item" data-a="open" data-id="${p.id}">${star(p.num||'•',p.doneAt?' gold':'')}<span class="grow"><span class="row between"><b>${esc(fullName(p))}</b><span class="mute">${p.doneAt?'Mémorisée':pc+' %'}</span></span><span class="bar"><i style="width:${pc}%"></i></span></span></button>`};
+
+function home(){
+  const P=pagesAll(), S=surahs(), done=P.filter(p=>p.doneAt), late=P.filter(p=>lateRevs(p).length);
+  const current=P.filter(p=>!p.doneAt).sort((a,b)=>b.updatedAt-a.updatedAt)[0];
+  const orphans=P.filter(p=>!sName(p));
+  let h=`<header class="hero">${DECO}<div class="row between"><h1>Hafiz</h1><button class="iconbtn" data-a="theme" aria-label="${isDark()?'Passer en mode clair':'Passer en mode sombre'}">${isDark()?I.sun:I.moon}</button></div>
+  <div class="stats"><div><b>${done.length}</b>pages mémorisées</div><div><b>${P.length-done.length}</b>en cours</div><div><b>${late.length}</b>à réviser</div></div>
+  ${current?`<button data-a="open" data-id="${current.id}">Reprendre ${esc(fullName(current))}</button>`:''}</header>`;
+  if(late.length) h+=`<h2>À réviser aujourd’hui</h2>`+late.map(p=>`<div class="card row between"><span><b>${esc(fullName(p))}</b><br><span class="mute">À réciter sans regarder</span></span><button class="primary" data-a="rev" data-id="${p.id}">C’est révisé</button></div>`).join('');
+  h+=`<h2>Mes sourates</h2>`;
+  h+=S.map(s=>{const L=inSurah(s.id), d=L.filter(p=>p.doneAt).length;
+    return `<button class="item" data-a="surah" data-id="${s.id}">${star(L.length,L.length&&d===L.length?' gold':'')}<span class="grow"><b>${esc(s.name)}</b><span class="mute">${L.length?`${d} sur ${L.length} page${L.length>1?'s':''} mémorisée${d>1?'s':''}`:'Aucune page pour le moment'}</span><span class="bar"><i style="width:${L.length?Math.round(L.reduce((a,p)=>a+progress(p),0)/L.length):0}%"></i></span></span></button>`}).join('');
+  if(!S.length) h+=`<div class="card"><p><b>Crée ta première sourate.</b></p><p class="mute">Donne son nom, puis ajoute les pages que tu veux mémoriser.</p></div>`;
+  h+=`<button class="primary" data-a="newS">Nouvelle sourate</button>`;
+  if(orphans.length) h+=`<h2>Pages sans sourate</h2>`+orphans.map(pageItem).join('');
+  return h+`<p class="mute" id="note">${noteText()}</p>`;
+}
+
+const errLine=()=>formError?`<p class="err" role="alert">${esc(formError)}</p>`:'';
+const pagesField=req=>`<label class="full" for="pages">Numéros des pages<input id="pages" name="pages" maxlength="200" placeholder="Ex. 562-564 ou 582, 583"${req?' required':''}></label>`;
+
+function newSurah(){
+  return `<div class="row"><button data-a="home">← Retour</button></div><h1>Nouvelle sourate</h1>
+  <form class="card" data-f="newS"><label class="full" for="name">Nom de la sourate<input id="name" name="name" maxlength="40" placeholder="Ex. Al-Mulk" required></label>
+  ${pagesField(false)}<p class="mute">Tu pourras ajouter d’autres pages plus tard.</p>${errLine()}<button class="primary" type="submit">Créer la sourate</button></form>`;
+}
+function surah(s){
+  const L=inSurah(s.id);
+  return `<div class="row between"><button data-a="home">← Sourates</button><button data-a="editS">Modifier</button></div>
+  <h1>${esc(s.name)}</h1>
+  ${L.length?`<div class="grid">${L.map(p=>`<button class="tile" data-a="open" data-id="${p.id}" aria-label="Page ${p.num}, ${progress(p)} pour cent"><span class="ring${p.doneAt?' ok':''}" style="--p:${progress(p)}"><span>${p.num}</span></span><small>${p.doneAt?'Mémorisée':progress(p)+' %'}</small></button>`).join('')}</div>`:`<div class="card"><p class="mute">Aucune page pour le moment.</p></div>`}
+  ${view.adding?`<form class="card" data-f="add">${pagesField(true)}${errLine()}<button class="primary" type="submit">Ajouter</button><button type="button" data-a="hideAdd">Annuler</button></form>`:`<button class="primary" data-a="showAdd">+ Ajouter une page</button>`}`;
+}
+function editSurah(s){
+  return `<div class="row"><button data-a="back">← Retour</button></div><h1>Modifier la sourate</h1>
+  <form class="card" data-f="editS"><label class="full" for="name">Nom<input id="name" name="name" maxlength="40" value="${esc(s.name)}" required></label><button class="primary" type="submit">Enregistrer</button></form>
+  <button class="danger" data-a="delS">${confirmDel?'Toucher encore pour supprimer':'Supprimer la sourate et ses pages'}</button>`;
+}
+
+const num=(v,k,l,min)=>`<label for="${k}">${l}<input id="${k}" name="${k}" type="number" inputmode="numeric" min="${min}" max="100" value="${v[k]}" required></label>`;
+const fields=v=>`<label for="unit">Je découpe par<select id="unit" name="unit"><option value="ligne">ligne</option><option value="verset"${v.unit==='verset'?' selected':''}>verset</option></select></label>
+  ${num(v,'n','Lignes ou versets par page',1)}${num(v,'listenTarget','Écoutes (0 pour passer)',0)}${num(v,'pageTarget','Lectures de la page',1)}${num(v,'lineTarget','Lectures de chaque ligne',1)}${num(v,'group','Réciter toutes les … lignes',1)}${num(v,'blindTarget','Récitations de chaque bloc',1)}${num(v,'finalTarget','Récitations de la page entière',1)}`;
+
+function editPage(p){
+  return `<div class="row"><button data-a="back">← Retour</button></div><h1>Réglages de la page</h1>
+  <form class="card" data-f="editP">${p.num?`<label for="num">Numéro de page<input id="num" name="num" type="number" inputmode="numeric" min="1" max="999" value="${p.num}" required></label>`:`<label class="full" for="pname">Nom ou numéro<input id="pname" name="name" maxlength="60" value="${esc(p.name)}" required></label>`}
+  <label class="full" for="sid">Sourate<select id="sid" name="sid"><option value="">Sans sourate</option>${surahs().map(s=>`<option value="${s.id}"${p.sid===s.id?' selected':''}>${esc(s.name)}</option>`).join('')}</select></label>
+  ${fields(p)}<button class="primary" type="submit">Enregistrer</button></form>
+  <button class="danger" data-a="delP">${confirmDel?'Toucher encore pour supprimer':'Supprimer cette page'}</button>`;
+}
+
+function page(p){
+  const S=steps(p); let i=S.findIndex(s=>s.k===view.k); if(i<0){view.k=firstOpen(p);i=S.findIndex(s=>s.k===view.k)}
+  const s=S[i], c=count(p,s), ok=c>=s.t;
+  const lines=S.filter(x=>x.line).map(x=>`<button data-a="sel" data-k="${x.k}" aria-label="${x.label}, ${count(p,x)} sur ${x.t}"${x.k===s.k?' aria-current="step"':''}><span><i style="width:${100*count(p,x)/x.t}%"></i></span></button>`).join('');
+  let phase='', list='';
+  S.forEach(x=>{if(x.phase!==phase){if(phase)list+='</ul>';phase=x.phase;list+=`<h2>${phase}</h2><ul class="steps">`}
+    const d=count(p,x)>=x.t;
+    list+=`<li class="step${x.recite?' recite':''}"${x.k===s.k?' data-cur':''}${d?' data-ok':''}><button class="chk" data-a="chk" data-k="${x.k}" aria-pressed="${d}" aria-label="Cocher : ${x.label}">${d?'✓':''}</button><button class="go" data-a="sel" data-k="${x.k}"><span>${x.label}</span><small>${count(p,x)}/${x.t}</small></button></li>`});
+  const nextOpen=S.slice(i+1).concat(S.slice(0,i)).find(x=>count(p,x)<x.t);
+  return `<div class="row between"><button data-a="up">← ${esc(sName(p)||'Accueil')}</button><button data-a="editP">Réglages</button></div>
+  <div><h1>${esc(pName(p))}</h1><p class="mute">${p.doneAt?'Mémorisée le '+fr(p.doneAt)+'. Qu’Allah te facilite les révisions.':progress(p)+' % du parcours'}</p></div>
+  <div class="mushaf">${lines}</div>
+  <section class="card counter" id="cur" aria-live="polite"><p><b>${s.label}</b></p><p class="mute">${s.help}</p>
+  <button class="tap${ok?' done':''}" data-a="${ok?(nextOpen?'sel':'up'):'tap'}" data-k="${ok&&nextOpen?nextOpen.k:s.k}">${ok?`<b>✓</b><span>${nextOpen?'Étape suivante':'Terminé'}</span>`:`<b>${c}</b><span>sur ${s.t}, touche +1</span>`}</button>
+  <button data-a="minus" data-k="${s.k}"${c?'':' disabled'}>Annuler une (−1)</button></section>
+  ${list}</ul><p class="mute" id="note">${noteText()}</p>`;
+}
+
+function hist(){
+  const done=pagesAll().filter(p=>p.doneAt).sort((a,b)=>b.doneAt.localeCompare(a.doneAt)||b.updatedAt-a.updatedAt);
+  const revs=done.reduce((a,p)=>a+REV.filter(j=>p.rev[j]).length,0);
+  const full=surahs().filter(s=>{const L=inSurah(s.id);return L.length&&L.every(p=>p.doneAt)}).length;
+  let h=`<header class="hero">${DECO}<h1>Historique</h1><div class="stats"><div><b>${done.length}</b>pages mémorisées</div><div><b>${full}</b>sourates terminées</div><div><b>${revs}</b>révisions faites</div></div></header>`;
+  if(!done.length) return h+`<div class="card"><p><b>Aucune page mémorisée pour le moment.</b></p><p class="mute">Chaque page dont toutes les étapes sont cochées apparaîtra ici, avec sa date.</p></div>`;
+  let month='';
+  done.forEach(p=>{const m=fr(p.doneAt,{month:'long',year:'numeric'});
+    if(m!==month){month=m;h+=`<h2>${m[0].toUpperCase()+m.slice(1)}</h2>`}
+    h+=`<button class="item" data-a="open" data-id="${p.id}">${star(p.num||'✓',' gold')}<span class="grow"><b>${esc(fullName(p))}</b><span class="mute">Mémorisée le ${fr(p.doneAt,{day:'numeric',month:'long'})}</span><span class="dots" aria-label="Révisions faites">${REV.map(j=>`<span class="${p.rev[j]?'on':''}">J+${j}</span>`).join('')}</span></span></button>`});
+  return h;
+}
+
+function settings(){
+  const seg=[['auto','Auto'],['light','Clair'],['dark','Sombre']].map(([t,l])=>`<button data-a="setTheme" data-t="${t}" aria-pressed="${theme===t}">${l}</button>`).join('');
+  return `<h1>Réglages</h1><h2>Apparence</h2><div class="seg">${seg}</div>
+  <h2>Pour les nouvelles pages</h2><form class="card" data-f="cfg">${fields(defaults())}<button class="primary" type="submit">${view.saved?'Enregistré ✓':'Enregistrer'}</button></form>
+  <p class="mute">Les pages déjà créées gardent leurs réglages. Pour en changer une, ouvre-la puis touche « Réglages ».</p>
+  <h2>Sauvegarde</h2><div class="card" style="display:flex;flex-direction:column;gap:12px"><p class="mute">Tes données restent sur ce téléphone. Exporte-les de temps en temps pour ne pas les perdre.</p>
+  <button data-a="export">Exporter ma progression</button><button data-a="import">Importer une sauvegarde</button><input type="file" id="file" accept=".json,application/json" hidden>${info?`<p role="status"><b>${info}</b></p>`:''}</div>
+  ${installEvt?'<button class="primary" data-a="install">Installer l’application</button>':''}<p class="mute" id="note">${noteText()}</p>`;
+}
+
+function render(){
+  const x=view.id&&D[view.id];
+  if(['surah','editS','page','editP'].includes(view.v)&&(!x||x.deleted)) view={v:'home'};
+  const R={home,newS:newSurah,surah:()=>surah(D[view.id]),editS:()=>editSurah(D[view.id]),page:()=>page(D[view.id]),editP:()=>editPage(D[view.id]),hist,set:settings};
+  app.innerHTML=R[view.v]();
+  const tab=view.v==='hist'?'hist':view.v==='set'?'set':'home';
+  nav.innerHTML='<div>'+[['home','Sourates',I.book],['hist','Historique',I.clock],['set','Réglages',I.gear]].map(([v,l,ic])=>`<button data-a="tab" data-v="${v}"${tab===v?' aria-current="page"':''}>${ic}${l}</button>`).join('')+'</div>';
+}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button[data-a]'); if(!b) return;
+  const a=b.dataset.a, k=b.dataset.k, id=b.dataset.id, x=D[id||view.id];
+  if(a==='export') return exportData();
+  if(a==='import') return document.getElementById('file').click();
+  if(a==='install'){installEvt.prompt();installEvt=null;return render()}
+  let top=true; formError=''; info='';
+  if(a==='tab') view={v:b.dataset.v};
+  else if(a==='home') view={v:'home'};
+  else if(a==='newS') view={v:'newS'};
+  else if(a==='surah') view={v:'surah',id};
+  else if(a==='open') view={v:'page',id,k:firstOpen(x)};
+  else if(a==='up') view=sName(x)?{v:'surah',id:x.sid}:{v:'home'};
+  else if(a==='editS'||a==='editP'){confirmDel=false;view={v:a,id:view.id,k:view.k}}
+  else if(a==='back') view={v:view.v==='editS'?'surah':'page',id:view.id,k:view.k};
+  else if(a==='delP'){if(!confirmDel){confirmDel=true;top=false}else{x.deleted=true;save(x);view=sName(x)?{v:'surah',id:x.sid}:{v:'home'}}}
+  else if(a==='delS'){if(!confirmDel){confirmDel=true;top=false}else{inSurah(x.id).forEach(p=>{p.deleted=true;save(p)});x.deleted=true;save(x);view={v:'home'}}}
+  else{
+    top=false;
+    if(a==='theme') setTheme(isDark()?'light':'dark');
+    else if(a==='setTheme') setTheme(b.dataset.t);
+    else if(a==='rev'){lateRevs(x).forEach(j=>x.rev[j]=today());save(x)}
+    else if(a==='sel') view.k=k;
+    else if(a==='showAdd'||a==='hideAdd') view.adding=a==='showAdd';
+    else{const s=steps(x).find(s=>s.k===k), c=count(x,s);
+      if(a==='tap')x.counts[k]=Math.min(c+1,s.t);
+      if(a==='minus')x.counts[k]=Math.max(c-1,0);
+      if(a==='chk')x.counts[k]=c>=s.t?0:s.t; else view.k=k;
+      check(x);save(x)}
+  }
+  render();
+  if(top){history.pushState({v:view.v,id:view.id},'');scrollTo(0,0)}
+  else if(a==='showAdd') document.getElementById('pages')?.focus();
+  else if(a==='sel') document.getElementById('cur')?.scrollIntoView({block:'nearest'});
+});
+
+function parsePages(str){
+  const parts=str.replace(/\s*[-–]\s*/g,'-').split(/[\s,;]+|\bet\b/).filter(Boolean), out=new Set();
+  for(const part of parts){
+    const m=part.match(/^(\d{1,3})(?:-(\d{1,3}))?$/); if(!m) return null;
+    const a=+m[1], b=+(m[2]||m[1]); if(a<1||b<a||b-a>59) return null;
+    for(let i=a;i<=b;i++) out.add(i);
+  }
+  return out.size>60?null:[...out];
+}
+function addPages(sid,nums){
+  const have=new Set(inSurah(sid).map(p=>p.num));
+  nums.filter(n=>!have.has(n)).forEach(n=>save({id:uid('p'),sid,num:n,name:'Page '+n,...defaults(),counts:{},rev:{},doneAt:null}));
+}
+const readFields=d=>{const o={unit:d.unit==='verset'?'verset':'ligne'};for(const f in DEF)if(f!=='unit')o[f]=Math.min(100,Math.max(f==='listenTarget'?0:1,parseInt(d[f],10)||0));return o};
+
+app.addEventListener('submit',e=>{
+  e.preventDefault(); formError='';
+  const f=e.target.dataset.f, d=Object.fromEntries(new FormData(e.target));
+  if(f==='newS'||f==='add'){
+    const nums=parsePages(d.pages||'');
+    if(!nums||(f==='add'&&!nums.length)){formError='Écris des numéros comme 562-564 ou 582, 583 (60 pages au maximum).';
+      let p=e.target.querySelector('.err'); if(!p){p=document.createElement('p');p.className='err';p.setAttribute('role','alert');e.target.querySelector('[type=submit]').before(p)} p.textContent=formError; return}
+    let sid=view.id;
+    if(f==='newS'){const s={id:uid('s'),type:'s',name:d.name.trim()||'Ma sourate',created:Date.now()};save(s);sid=s.id}
+    addPages(sid,nums); view={v:'surah',id:sid};
+  }
+  else if(f==='editS'){const s=D[view.id];s.name=d.name.trim()||s.name;save(s);view={v:'surah',id:s.id}}
+  else if(f==='cfg'){save({id:'cfg',type:'cfg',...readFields(d)});view={v:'set',saved:true}; render(); return}
+  else{const p=D[view.id];Object.assign(p,readFields(d));p.sid=d.sid||null;
+    if(p.num)p.num=Math.min(999,Math.max(1,parseInt(d.num,10)||p.num)); else p.name=d.name.trim()||p.name;
+    if(!p.doneAt)check(p); save(p); view={v:'page',id:p.id,k:firstOpen(p)}}
+  history.replaceState({v:view.v,id:view.id},'');render();scrollTo(0,0);
+});
+
+try{D=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){D={}}
+try{theme=localStorage.getItem(TKEY)||'auto'}catch(e){}
+Object.entries(D).forEach(([id,x])=>x.id=x.id||id);
+applyTheme(); render();
+
+/* sauvegarde en fichier */
+function exportData(){
+  const url=URL.createObjectURL(new Blob([JSON.stringify(D,null,1)],{type:'application/json'}));
+  const l=document.createElement('a');l.href=url;l.download='memorisation-'+today()+'.json';document.body.appendChild(l);l.click();l.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),10000);
+}
+/* on ne garde d’un fichier importé que des valeurs du bon type */
+function clean(x){
+  const okId=s=>typeof s==='string'&&/^[\w-]{1,60}$/.test(s), int=(v,d,min,max)=>Number.isInteger(v)?Math.min(max,Math.max(min,v)):d;
+  const date=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)?s:null;
+  if(!x||!okId(x.id)) return null;
+  const o={id:x.id,updatedAt:int(x.updatedAt,0,0,9e15),deleted:!!x.deleted};
+  if(x.type==='s') return {...o,type:'s',name:String(x.name||'Sourate').slice(0,40),created:int(x.created,0,0,9e15)};
+  o.unit=x.unit==='verset'?'verset':'ligne';
+  for(const f in DEF) if(f!=='unit') o[f]=int(x[f],DEF[f],f==='listenTarget'?0:1,100);
+  if(x.type==='cfg') return {...o,type:'cfg'};
+  o.name=String(x.name||'Page').slice(0,60); o.num=int(x.num,0,0,999)||undefined; o.sid=okId(x.sid)?x.sid:null;
+  o.counts={}; for(const k in x.counts||{}) if(okId(k)) o.counts[k]=int(x.counts[k],0,0,100);
+  o.doneAt=date(x.doneAt); o.rev={}; for(const j of REV) if(x.rev&&x.rev[j]) o.rev[j]=date(x.rev[j])||true;
+  return o;
+}
+app.addEventListener('change',async e=>{
+  if(e.target.id!=='file'||!e.target.files[0]) return;
+  try{
+    let n=0;
+    for(const raw of Object.values(JSON.parse(await e.target.files[0].text()))){
+      const o=clean(raw); if(o&&(!D[o.id]||o.updatedAt>=D[o.id].updatedAt)){D[o.id]=o;n++}
+    }
+    local(); info=n?'Sauvegarde importée.':'Rien de nouveau dans ce fichier.';
+  }catch(err){info='Ce fichier n’est pas une sauvegarde valide.'}
+  render();
+});
+
+addEventListener('popstate',e=>{
+  const s=e.state||{v:'home'}; view={v:s.v,id:s.id}; formError=''; info=''; confirmDel=false;
+  if(view.v==='page'&&D[view.id]) view.k=firstOpen(D[view.id]);
+  render(); scrollTo(0,0);
+});
+history.replaceState({v:'home'},'');
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;if(view.v==='set')render()});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{applyTheme();render()});
+if(navigator.storage?.persist) navigator.storage.persist();
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+})();
+</script>
+</body>
+</html>
